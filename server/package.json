@@ -1,0 +1,17 @@
+{
+  "name": "optics-table-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local HTTPS server for testing the Optics Table on a phone.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "qrcode-terminal": "0.12.0",
+    "selfsigned": "5.5.0"
+  }
+}

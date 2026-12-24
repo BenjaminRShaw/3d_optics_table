@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- connect-src 'self': the page can only talk to its own site. This also stops MediaPipe's usage metrics going to Google. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' data: blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#10141a">
+<meta name="description" content="A head-tracked optics lab in your phone. Walk a laser beam through an aperture onto a target with your own hands.">
+<title>Optics Table</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%2310141a'/><circle cx='16' cy='16' r='10' fill='none' stroke='%23e8ecf0' stroke-width='1.5'/><circle cx='16' cy='16' r='5' fill='none' stroke='%23e8ecf0' stroke-width='1.5'/><circle cx='16' cy='16' r='2.5' fill='%23ff1420'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three.module.js",
+  "three/addons/": "./lib/addons/",
+  "rapier": "./lib/rapier.mjs",
+  "mediapipe": "./lib/vision_bundle.mjs"
+} }
+</script>
+</head>
+<body class="intro">
+<canvas id="scene" aria-label="3D optics lab with a laser, two mirrors, a reflective cube, an orifice plate and a target"></canvas>
+
+<!-- Title panel, shown until a mode is chosen -->
+<main id="intro">
+  <p class="overline">Laser alignment bench</p>
+  <h1>Optics Table</h1>
+  <p>Walk the beam through the aperture and square onto the centre of the detector. The wall monitor lights up as you get close.</p>
+  <ul>
+    <li>Pinch a grip on a handwheel to turn its mirror.</li>
+    <li>Pinch the cube to lift it. Twist your wrist to turn it.</li>
+    <li>Point one finger to nudge the cube along the table.</li>
+    <li>Tap the laser to change its colour.</li>
+  </ul>
+  <button id="start-camera" class="primary">Turn on camera</button>
+  <button id="start-touch">Use touch only</button>
+  <p id="note" class="note">Your camera picture stays on this device. Nothing is recorded.</p>
+</main>
+
+<!-- Instrument strip and coaching hint -->
+<div id="top">
+  <div id="readout" role="status" aria-live="polite">
+    <div class="cell"><span class="label">Offset</span><span id="offset-value" class="value">&ndash; &ndash;</span><span id="offset-tolerance" class="tolerance"></span></div>
+    <div class="cell"><span class="label">Angle</span><span id="angle-value" class="value">&ndash; &ndash;</span><span id="angle-tolerance" class="tolerance"></span></div>
+    <div class="cell"><span class="label">Aperture</span><span id="aperture-value" class="value">&ndash;</span><span id="wavelength-value" class="tolerance"></span></div>
+  </div>
+  <p id="hint" role="status" aria-live="polite"></p>
+  <button id="next-camera" hidden>Try the next camera</button>
+</div>
+
+<!-- Camera preview and main buttons -->
+<div id="hud">
+  <canvas id="preview" width="120" height="160" aria-hidden="true"></canvas>
+  <nav>
+    <button id="hand-toggle" aria-pressed="true">Hand</button>
+    <button id="preview-toggle" aria-pressed="true">Preview</button>
+    <button id="reset-button">Reset</button>
+    <button id="settings-button" aria-expanded="false" aria-controls="settings">Settings</button>
+  </nav>
+</div>
+
+<section id="settings" hidden aria-label="Settings">
+  <!-- Three nested hands; the highlighted one is the size currently chosen -->
+  <div class="hand-size">
+    <button id="hand-size" data-size="medium" aria-label="Your hand size: medium">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><g id="hand-shape"><path d="M-9 1 -12-14M-3-2-4-20M4-2 5-19M10 1 13-13M-9 9-20 0M-5 8H6M-5 13H6"/></g></defs>
+        <g class="large" transform="translate(34 34) scale(1.22)"><use href="#hand-shape" class="outline"/><use href="#hand-shape" class="fill"/></g>
+        <g class="medium" transform="translate(34 35) scale(.78)"><use href="#hand-shape" class="outline"/><use href="#hand-shape" class="fill"/></g>
+        <g class="small" transform="translate(34 36) scale(.4)"><use href="#hand-shape" class="outline"/><use href="#hand-shape" class="fill"/></g>
+      </svg>
+    </button>
+    <span class="hint">Your hand<br><b id="hand-size-name">medium</b></span>
+  </div>
+  <div class="camera"><button id="camera-button">Switch camera</button><span id="camera-name" class="hint"></span></div>
+  <label>Scene depth <input id="depth-slider" type="range" min="0" max="0.44" step="0.005" value="0.22"></label>
+  <label>Reach <input id="reach-slider" type="range" min="0" max="0.66" step="0.01" value="0.33"></label>
+  <label class="row"><input id="two-hands" type="checkbox"> Track two hands <span class="hint">slower</span></label>
+  <button id="centre-button">Centre view on my head</button>
+  <p id="stats" class="hint"></p>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
